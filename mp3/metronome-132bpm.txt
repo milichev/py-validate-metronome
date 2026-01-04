@@ -1,0 +1,26 @@
+--- Metronome Analysis Report ---
+Average BPM: 142.07
+Standard Deviation: 0.0601 seconds
+Coefficient of Variation: 13.94%
+(A functional digital metronome should have CV < 0.1%)
+
+Beat Timecodes:
+Beat 1: Absolute=0.5341, Relative=0.0000
+Beat 2: Absolute=0.9985, Relative=0.4644
+Beat 3: Absolute=1.3700, Relative=0.3715
+Beat 4: Absolute=1.8344, Relative=0.4644
+Beat 5: Absolute=2.1595, Relative=0.3251
+Beat 6: Absolute=2.6935, Relative=0.5341
+Beat 7: Absolute=3.1115, Relative=0.4180
+Beat 8: Absolute=3.5991, Relative=0.4876
+Beat 9: Absolute=3.9474, Relative=0.3483
+Beat 10: Absolute=4.3421, Relative=0.3947
+Beat 11: Absolute=4.8298, Relative=0.4876
+Beat 12: Absolute=5.2941, Relative=0.4644
+Beat 13: Absolute=5.6889, Relative=0.3947
+Beat 14: Absolute=6.1068, Relative=0.4180
+Beat 15: Absolute=6.5480, Relative=0.4412
+Beat 16: Absolute=7.0124, Relative=0.4644
+Beat 17: Absolute=7.3607, Relative=0.3483
+Beat 18: Absolute=7.8948, Relative=0.5341
+Beat 19: Absolute=8.2895, Relative=0.3947

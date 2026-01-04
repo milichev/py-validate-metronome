@@ -10,7 +10,9 @@
       "request": "launch",
       "program": "${file}",
       "console": "integratedTerminal",
-      "args": "${command:pickArgs}"
+      "args": ["mp3/metronome-60bpm.mp3"],
+      // "args": "${command:pickArgs}",
+      "justMyCode": false
     }
   ]
 }

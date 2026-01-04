@@ -1,13 +1,24 @@
 import librosa
 import numpy as np
 import matplotlib.pyplot as plt
+import os
 
 def analyze_metronome(file_path):
+    rel_path, filename = os.path.split(file_path)
+    name, ext = os.path.splitext(filename)
+    log_file_path = os.path.join(rel_path, f'{name}.txt')
+    plot_file_path = os.path.join(rel_path, f'{name}.png')
+
     # Load audio
     y, sr = librosa.load(file_path)
     
     # Precise onset detection
-    onsets = librosa.onset.onset_detect(y=y, sr=sr, units='time', backtrack=True)
+    # Adjust onset detection parameters
+    delta = 0.4  # Increase threshold offset
+    hop_length = 512
+    o_env = librosa.onset.onset_strength(y=y, sr=sr, hop_length=hop_length)
+    times = librosa.times_like(o_env, sr=sr, hop_length=hop_length)
+    onsets = librosa.onset.onset_detect(onset_envelope=o_env, sr=sr, units='time', backtrack=True, delta=delta, hop_length=hop_length)
     
     # Calculate intervals and local BPM
     intervals = np.diff(onsets)
@@ -15,31 +26,60 @@ def analyze_metronome(file_path):
     
     # Statistics
     mean_bpm = np.mean(bpms)
-    std_dev = np.std(intervals) # Variability in seconds
-    cv = (std_dev / np.mean(intervals)) * 100 # Coefficient of Variation (%)
+    std_dev = np.std(intervals)  # Variability in seconds
+    cv = (std_dev / np.mean(intervals)) * 100  # Coefficient of Variation (%)
 
-    # Print the "Evidence"
-    print(f"--- Metronome Analysis Report ---")
-    print(f"Average BPM: {mean_bpm:.2f}")
-    print(f"Standard Deviation: {std_dev:.4f} seconds")
-    print(f"Coefficient of Variation: {cv:.2f}%") 
-    print(f"(A functional digital metronome should have CV < 0.1%)")
+    # Prepare report
+    report = f"""--- Metronome Analysis Report ---
+Average BPM: {mean_bpm:.2f}
+Standard Deviation: {std_dev:.4f} seconds
+Coefficient of Variation: {cv:.2f}%
+(A functional digital metronome should have CV < 0.1%)
 
-    # TODO: print the absolute and relative (offset from the previous beat) timecodes of beats, one per line. Prepend the header "Beat Timecodes:"
+Beat Timecodes:"""
 
-    # TODO: write the report as above to `{rel_path}/{filename}.log` derived from file_path
+    beat_timecodes = []
+    for i, onset in enumerate(onsets):
+        if i > 0:
+            relative_time = onset - onsets[i - 1]
+        else:
+            relative_time = 0
+        beat_timecodes.append(f"Beat {i + 1}: Absolute={onset:.4f}, Relative={relative_time:.4f}")
+
+    report += "\n" + "\n".join(beat_timecodes) + "\n"
+
+    # Print report to stdout
+    print(report)
+
+    # Write report to log file
+    with open(log_file_path, 'w') as log_file:
+        log_file.write(report)
+
+    print(f"\nReport saved to '{log_file_path}'")
 
     # Visual Proof
     plt.figure(figsize=(10, 4))
-    plt.plot(bpms, marker='o', linestyle='-', color='red')
-    plt.axhline(y=mean_bpm, color='blue', linestyle='--', label='Average')
-    plt.title('BPM Instability (The "Ellington" Effect)')
-    plt.ylabel('Calculated BPM')
-    plt.xlabel('Beat Number')
-    plt.grid(True, alpha=0.3)
-    plt.savefig('evidence_plot.png')
-    print("\nVisual evidence saved to 'evidence_plot.png'")
+    plt.plot(times, o_env, label='Onset strength')
+    plt.vlines(onsets, 0, o_env.max(), color='r', alpha=0.9, linestyle='--', label='Onsets')
+    plt.legend()
+    plt.title('Onset Strength vs Time')
+    plt.xlabel('Time (s)')
+    plt.ylabel('Onset strength')
+    plt.savefig(plot_file_path)
+    print(f"\nVisual evidence saved to '{plot_file_path}'")
+
 
 if __name__ == "__main__":
-    # TODO: take the file_path from the stdin
-    analyze_metronome('wav/metronome-132bpm.wav')
+    import sys
+
+    if len(sys.argv) < 2:
+        print(f"Usage: python {os.path.basename(sys.argv[0])} <audio_file_path>", file=sys.stderr)
+        sys.exit(1)
+
+    file_path = sys.argv[1]
+
+    if not os.path.exists(file_path):
+        print(f"Error: File '{file_path}' not found.", file=sys.stderr)
+        sys.exit(1)
+
+    analyze_metronome(file_path)
