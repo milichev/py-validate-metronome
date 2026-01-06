@@ -1,22 +1,33 @@
---- Metronome Analysis Report ---
-Average BPM: 65.41
-Standard Deviation: 0.0710 seconds
-Coefficient of Variation: 7.69%
-(A functional digital metronome should have CV < 0.1%)
+Metronome Analysis Report
 
-Timecodes:
+Parameters:
 
-  #    Absolute   Relative
-  1        325        325
-  2       1300        975
-  3       2136        836
-  4       3135        998
-  5       4040        906
-  6       5016        975
-  7       5851        836
-  8       6850        998
-  9       7732        882
- 10       8731        998
- 11       9636        906
- 12      10612        975
- 13      11401        789
+Onset detection threshold: 0.40
+Librosa hop length: 512
+Recorded at stated 60.00 BPM
+
+Results:
+
+Detected onsets: 12
+Intervals retained after filtering: 9 / 11
+Coefficient of Variation before filter: 6.53% (a functional metronome should have CV < 0.1%)
+Coefficient of Variation after filter: 4.54%
+Actual average: 64.45 BPM (7.4% overspeed)
+Standard Deviation: 0.0611 seconds
+Tempo drift rate: -0.1821 BPM/beat (steadily decelerates)
+
+Beat Timecodes:
+
+   #   Absolute   Relative
+   1        325        325
+   2       1300        975
+   3       2136        836
+   4       3135        998
+   5       4040        906
+   6       5016        975
+   7       5851        836
+   8       6850        998
+   9       7732        882
+  10       8731        998
+  11       9636        906
+  12      10612        975
