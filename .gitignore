@@ -139,7 +139,11 @@ celerybeat.pid
 # Environments
 .env
 .envrc
-.venv/*
+.venv/
+
+.mise/
+.miseignore
+
 env/
 venv/
 ENV/
