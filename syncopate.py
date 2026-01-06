@@ -3,7 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 
-def analyze_metronome(file_path):
+def analyze_metronome(file_path, delta=0.3, hop_length=512):
     rel_path, filename = os.path.split(file_path)
     name, ext = os.path.splitext(filename)
     log_file_path = os.path.join(rel_path, f'{name}.txt')
@@ -14,8 +14,6 @@ def analyze_metronome(file_path):
     
     # Precise onset detection
     # Adjust onset detection parameters
-    delta = 0.4  # Increase threshold offset
-    hop_length = 512
     o_env = librosa.onset.onset_strength(y=y, sr=sr, hop_length=hop_length)
     times = librosa.times_like(o_env, sr=sr, hop_length=hop_length)
     onsets = librosa.onset.onset_detect(onset_envelope=o_env, sr=sr, units='time', backtrack=True, delta=delta, hop_length=hop_length)
@@ -36,15 +34,24 @@ Standard Deviation: {std_dev:.4f} seconds
 Coefficient of Variation: {cv:.2f}%
 (A functional digital metronome should have CV < 0.1%)
 
-Beat Timecodes:"""
+Timecodes:
 
+  #    Absolute   Relative"""
+    
     beat_timecodes = []
+
+    # Visual Proof
+    plt.figure(figsize=(10, 4))
+    plt.plot(times, o_env, label='Onset strength')
+    plt.vlines(onsets, 0, o_env.max(), color='r', alpha=0.9, linestyle='--', label='Onsets')
+
     for i, onset in enumerate(onsets):
-        if i > 0:
-            relative_time = onset - onsets[i - 1]
-        else:
-            relative_time = 0
-        beat_timecodes.append(f"Beat {i + 1}: Absolute={onset:.4f}, Relative={relative_time:.4f}")
+        abs_time_ms = onset * 1000
+        rel_time_ms = abs_time_ms if i == 0 else (onset - onsets[i - 1]) * 1000
+        beat_timecodes.append(f"{i + 1:>3} {abs_time_ms:>10.0f} {rel_time_ms:>10.0f}")
+        # Add labels with relative offsets
+        plt.text(onset - 0.01, o_env.max() * 0.8, f'{i + 1}: {rel_time_ms:.0f}',
+                 ha='right', va='bottom', fontsize=8, color='r', rotation=90)
 
     report += "\n" + "\n".join(beat_timecodes) + "\n"
 
@@ -57,10 +64,6 @@ Beat Timecodes:"""
 
     print(f"\nReport saved to '{log_file_path}'")
 
-    # Visual Proof
-    plt.figure(figsize=(10, 4))
-    plt.plot(times, o_env, label='Onset strength')
-    plt.vlines(onsets, 0, o_env.max(), color='r', alpha=0.9, linestyle='--', label='Onsets')
     plt.legend()
     plt.title('Onset Strength vs Time')
     plt.xlabel('Time (s)')
